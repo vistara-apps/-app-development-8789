@@ -1,0 +1,49 @@
+import React, { createContext, useContext, useState } from 'react'
+
+interface Workspace {
+  id: string
+  name: string
+  ownerId: string
+  visibility: 'private' | 'public'
+}
+
+interface WorkspaceContextType {
+  currentWorkspace: Workspace | null
+  workspaces: Workspace[]
+  setCurrentWorkspace: (workspace: Workspace) => void
+}
+
+const WorkspaceContext = createContext<WorkspaceContextType | undefined>(undefined)
+
+export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
+  const [workspaces] = useState<Workspace[]>([
+    {
+      id: 'ws_1',
+      name: 'Battery Materials Lab',
+      ownerId: '1',
+      visibility: 'private'
+    },
+    {
+      id: 'ws_2',
+      name: 'Semiconductor Research',
+      ownerId: '1',
+      visibility: 'public'
+    }
+  ])
+  
+  const [currentWorkspace, setCurrentWorkspace] = useState<Workspace | null>(workspaces[0])
+
+  return (
+    <WorkspaceContext.Provider value={{ currentWorkspace, workspaces, setCurrentWorkspace }}>
+      {children}
+    </WorkspaceContext.Provider>
+  )
+}
+
+export function useWorkspace() {
+  const context = useContext(WorkspaceContext)
+  if (context === undefined) {
+    throw new Error('useWorkspace must be used within a WorkspaceProvider')
+  }
+  return context
+}
